@@ -5,6 +5,8 @@
 
 Adds tasks that can show updateable dependencies and one that updates them. Using [gradle-versions-plugin](https://github.com/ben-manes/gradle-versions-plugin).
 
+See also the Maven equivalent, [`update-versions-maven-plugin`](https://github.com/tomasbjerre/update-versions-maven-plugin).
+
 > **Note:** Starting with version `2.x.y`, this plugin requires Java 17 or later.
 
 ## Usage
@@ -73,5 +75,3 @@ updateVersions {
 ```
 
 Works great with https://github.com/tomasbjerre/gradle-conventions
-
-See also the Maven equivalent, [`update-versions-maven-plugin`](https://github.com/tomasbjerre/update-versions-maven-plugin).
