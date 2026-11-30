@@ -73,3 +73,5 @@ updateVersions {
 ```
 
 Works great with https://github.com/tomasbjerre/gradle-conventions
+
+See also the Maven equivalent, [`update-versions-maven-plugin`](https://github.com/tomasbjerre/update-versions-maven-plugin).
