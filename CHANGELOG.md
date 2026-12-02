@@ -1,3 +1,12 @@
+## 3.0.5 (2026-12-01)
+
+### Dependency updates
+
+- update dependency gradle to v9.9.3 (#21) ([5cd3e](https://github.com/tomasbjerre/update-versions-gradle-plugin/commit/5cd3e78fac96be4) renovate[bot])  
+- update dependency gradle to v9.9.2 (#20) ([f43ad](https://github.com/tomasbjerre/update-versions-gradle-plugin/commit/f43ad569a2e8d8c) renovate[bot])  
+- update dependency gradle to v9.9.1 (#19) ([c7bc3](https://github.com/tomasbjerre/update-versions-gradle-plugin/commit/c7bc3eb7a4040ba) renovate[bot])  
+- update dependency gradle to v9.9.0 (#18) ([84ae4](https://github.com/tomasbjerre/update-versions-gradle-plugin/commit/84ae4f303244838) renovate[bot])  
+- update plugin se.bjurr.gradle.bundle-gradle-binaryplugin to v2.4.5 (#17) ([9aed2](https://github.com/tomasbjerre/update-versions-gradle-plugin/commit/9aed2e85e8bde3d) renovate[bot])  
 ## 3.0.4 (2026-10-20)
 
 ### Dependency updates
