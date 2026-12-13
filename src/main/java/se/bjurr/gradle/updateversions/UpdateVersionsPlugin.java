@@ -68,15 +68,14 @@ public class UpdateVersionsPlugin implements Plugin<Project> {
     task.setCheckForGradleUpdate(false);
     task.setGradleReleaseChannel("current");
     task.rejectVersionIf(UpdateVersionsPlugin::isNonStable);
-    task.outputFormatter(
-        result ->
-            handleDependencies(
-                project,
-                result,
-                extension.getIgnoreDependenciesRegexp().get(),
-                extension.getDowngradeUnresolvedDependencies().get(),
-                extension.getSetMissingVersions().get(),
-                writeChanges));
+    task.outputFormatter(result ->
+        handleDependencies(
+            project,
+            result,
+            extension.getIgnoreDependenciesRegexp().get(),
+            extension.getDowngradeUnresolvedDependencies().get(),
+            extension.getSetMissingVersions().get(),
+            writeChanges));
   }
 
   private record Candidate<D extends Dependency>(D dependency, String newVersion) {}
@@ -150,14 +149,12 @@ public class UpdateVersionsPlugin implements Plugin<Project> {
       conf.setTransitive(false);
 
       conf.getResolutionStrategy()
-          .componentSelection(
-              rules ->
-                  rules.all(
-                      selection -> {
-                        if (isNonStable(selection)) {
-                          selection.reject("non-stable");
-                        }
-                      }));
+          .componentSelection(rules ->
+              rules.all(selection -> {
+                if (isNonStable(selection)) {
+                  selection.reject("non-stable");
+                }
+              }));
 
       Set<ResolvedDependency> resolved =
           conf.getResolvedConfiguration().getFirstLevelModuleDependencies();
@@ -201,14 +198,11 @@ public class UpdateVersionsPlugin implements Plugin<Project> {
         dependencies.stream()
             .map(dep -> new Candidate<DependencyOutdated>(dep, getResolvableVersion(project, dep)))
             .filter(candidate -> candidate.newVersion() != null)
-            .filter(
-                candidate ->
-                    !coordinateWithVersion(candidate.dependency())
-                        .matches(ignoreDependenciesRegexp))
-            .map(
-                candidate ->
-                    DependencyRewriter.buildRewritePlan(
-                        candidate.dependency(), candidate.newVersion(), "update"))
+            .filter(candidate ->
+                !coordinateWithVersion(candidate.dependency()).matches(ignoreDependenciesRegexp))
+            .map(candidate ->
+                DependencyRewriter.buildRewritePlan(
+                    candidate.dependency(), candidate.newVersion(), "update"))
             .toList();
 
     return DependencyRewriter.filterToRewritablePlans(project, plans);
@@ -228,55 +222,45 @@ public class UpdateVersionsPlugin implements Plugin<Project> {
     // to be "fixed" into an older one for no reason.
     Stream<Candidate<Dependency>> fromExceeded =
         exceededDependencies.stream()
-            .filter(
-                dep ->
-                    isNonEmpty(dep.getGroup())
-                        && isNonEmpty(dep.getName())
-                        && isNonEmpty(dep.getVersion())
-                        && isNonEmpty(dep.getLatest()))
-            .filter(
-                dep ->
-                    !canResolveDependency(project, dep.getGroup(), dep.getName(), dep.getVersion()))
-            .map(
-                dep ->
-                    new Candidate<Dependency>(
-                        dep,
-                        canResolveDependency(
-                                project, dep.getGroup(), dep.getName(), dep.getLatest())
-                            ? dep.getLatest()
-                            : resolveHighestVersionBelow(
-                                project, dep.getGroup(), dep.getName(), dep.getVersion())));
+            .filter(dep ->
+                isNonEmpty(dep.getGroup())
+                    && isNonEmpty(dep.getName())
+                    && isNonEmpty(dep.getVersion())
+                    && isNonEmpty(dep.getLatest()))
+            .filter(dep ->
+                !canResolveDependency(project, dep.getGroup(), dep.getName(), dep.getVersion()))
+            .map(dep ->
+                new Candidate<Dependency>(
+                    dep,
+                    canResolveDependency(project, dep.getGroup(), dep.getName(), dep.getLatest())
+                        ? dep.getLatest()
+                        : resolveHighestVersionBelow(
+                            project, dep.getGroup(), dep.getName(), dep.getVersion())));
 
     // "unresolved" is reserved for coordinates gradle-versions-plugin couldn't find ANY version
     // for at all (no candidate-version data whatsoever) - fall back to our own range resolution.
     Stream<Candidate<Dependency>> fromUnresolved =
         unresolvedDependencies.stream()
-            .filter(
-                dep ->
-                    isNonEmpty(dep.getGroup())
-                        && isNonEmpty(dep.getName())
-                        && isNonEmpty(dep.getVersion()))
-            .filter(
-                dep ->
-                    !canResolveDependency(project, dep.getGroup(), dep.getName(), dep.getVersion()))
-            .map(
-                dep ->
-                    new Candidate<Dependency>(
-                        dep,
-                        resolveHighestVersionBelow(
-                            project, dep.getGroup(), dep.getName(), dep.getVersion())));
+            .filter(dep ->
+                isNonEmpty(dep.getGroup())
+                    && isNonEmpty(dep.getName())
+                    && isNonEmpty(dep.getVersion()))
+            .filter(dep ->
+                !canResolveDependency(project, dep.getGroup(), dep.getName(), dep.getVersion()))
+            .map(dep ->
+                new Candidate<Dependency>(
+                    dep,
+                    resolveHighestVersionBelow(
+                        project, dep.getGroup(), dep.getName(), dep.getVersion())));
 
     List<RewritePlan> plans =
         Stream.concat(fromExceeded, fromUnresolved)
             .filter(candidate -> candidate.newVersion() != null)
-            .filter(
-                candidate ->
-                    !coordinateWithVersion(candidate.dependency())
-                        .matches(ignoreDependenciesRegexp))
-            .map(
-                candidate ->
-                    DependencyRewriter.buildRewritePlan(
-                        candidate.dependency(), candidate.newVersion(), "downgrade"))
+            .filter(candidate ->
+                !coordinateWithVersion(candidate.dependency()).matches(ignoreDependenciesRegexp))
+            .map(candidate ->
+                DependencyRewriter.buildRewritePlan(
+                    candidate.dependency(), candidate.newVersion(), "downgrade"))
             .toList();
 
     return DependencyRewriter.filterToRewritablePlans(project, plans);
@@ -300,19 +284,15 @@ public class UpdateVersionsPlugin implements Plugin<Project> {
     List<RewritePlan> plans =
         undeclaredDependencies.stream()
             .filter(dep -> isNonEmpty(dep.getGroup()) && isNonEmpty(dep.getName()))
-            .map(
-                dep ->
-                    new Candidate<Dependency>(
-                        dep, resolveLatestVersion(project, dep.getGroup(), dep.getName())))
+            .map(dep ->
+                new Candidate<Dependency>(
+                    dep, resolveLatestVersion(project, dep.getGroup(), dep.getName())))
             .filter(candidate -> candidate.newVersion() != null)
-            .filter(
-                candidate ->
-                    !coordinateWithoutVersion(candidate.dependency())
-                        .matches(ignoreDependenciesRegexp))
-            .map(
-                candidate ->
-                    DependencyRewriter.buildMissingVersionRewritePlan(
-                        candidate.dependency(), candidate.newVersion()))
+            .filter(candidate ->
+                !coordinateWithoutVersion(candidate.dependency()).matches(ignoreDependenciesRegexp))
+            .map(candidate ->
+                DependencyRewriter.buildMissingVersionRewritePlan(
+                    candidate.dependency(), candidate.newVersion()))
             .toList();
 
     return DependencyRewriter.filterToRewritablePlans(project, plans);
@@ -354,8 +334,8 @@ public class UpdateVersionsPlugin implements Plugin<Project> {
       logger.lifecycle(
           """
 
-					☀️  All dependencies are up-to-date.
-					""");
+          ☀️  All dependencies are up-to-date.
+          """);
       return;
     }
 

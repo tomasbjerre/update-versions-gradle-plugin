@@ -107,17 +107,12 @@ final class DependencyRewriter {
     List<String> fileContents = gradleFiles.stream().map(DependencyRewriter::readText).toList();
 
     return plans.stream()
-        .filter(
-            plan ->
-                fileContents.stream()
-                    .anyMatch(
-                        content ->
-                            plan.fromPatterns().stream()
-                                .anyMatch(
-                                    pattern ->
-                                        Pattern.compile(pattern, Pattern.DOTALL)
-                                            .matcher(content)
-                                            .find())))
+        .filter(plan ->
+            fileContents.stream()
+                .anyMatch(content ->
+                    plan.fromPatterns().stream()
+                        .anyMatch(pattern ->
+                            Pattern.compile(pattern, Pattern.DOTALL).matcher(content).find())))
         .toList();
   }
 
@@ -187,9 +182,9 @@ final class DependencyRewriter {
       String joined = new TreeSet<>(appliedSummaries).stream().collect(Collectors.joining("\n"));
       logger.lifecycle(
           """
-					📝 Updated dependencies:
+          📝 Updated dependencies:
 
-					"""
+          """
               + joined
               + "\n");
     }
@@ -198,8 +193,8 @@ final class DependencyRewriter {
   static void reportChanges(List<RewritePlan> changes, Logger logger) {
     logger.lifecycle(
         """
-				📝 There are dependencies that can be updated:
-				""");
+        📝 There are dependencies that can be updated:
+        """);
 
     String joined =
         changes.stream()
@@ -212,11 +207,11 @@ final class DependencyRewriter {
     logger.lifecycle(
         """
 
-				🔄 Update dependencies with:
+        🔄 Update dependencies with:
 
-				  ./gradlew updateDependencies
+          ./gradlew updateDependencies
 
-				""");
+        """);
   }
 
   private static String emojiFor(String kind) {
